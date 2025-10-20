@@ -19,6 +19,13 @@ class MethodChannelFlutterCrispChat extends FlutterCrispChatPlatform {
         'openCrispChat', config.toJson());
   }
 
+  /// [configure] is used to invoke the Method Channel and configure Crisp
+  /// without opening the chat interface.
+  @override
+  Future<void> configure({required CrispConfig config}) async {
+    await methodChannel.invokeMethod<CrispConfig>('configure', config.toJson());
+  }
+
   /// [resetCrispChatSession] is use to invoke the Method Channel and call native
   /// code with no arguments and this will reset the crisp chat session.
   @override

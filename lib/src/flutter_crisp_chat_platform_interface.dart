@@ -30,6 +30,12 @@ abstract class FlutterCrispChatPlatform extends PlatformInterface {
     throw UnimplementedError('platformVersion() has not been implemented.');
   }
 
+  /// [configure] is to call native platform and configure Crisp without
+  /// opening the chat interface.
+  Future<void> configure({required CrispConfig config}) {
+    throw UnimplementedError('configure() has not been implemented.');
+  }
+
   /// [resetCrispChatSession] is to call native platform and if no implementation
   /// found through error.
   Future<void> resetCrispChatSession() {
