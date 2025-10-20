@@ -39,6 +39,39 @@ class FlutterCrispChat {
     return FlutterCrispChatPlatform.instance.openCrispChat(config: config);
   }
 
+  /// Configures Crisp without opening the chat interface.
+  ///
+  /// This method initializes the Crisp SDK with the provided configuration
+  /// but does not display the chat view. This is useful when you want to
+  /// configure Crisp in advance (e.g., during app initialization) and open
+  /// the chat later.
+  ///
+  /// {@category General}
+  /// @param config The configuration object for Crisp chat.
+  /// @return A [Future] that completes when Crisp is configured.
+  /// @throws Exception if the user email in [config] is invalid.
+  /// @throws Exception if the company URL in [config] is invalid.
+  static Future<void> configure({required CrispConfig config}) {
+    // Validate email if provided. This ensures that any email passed to the
+    // native Crisp SDK is in a recognizable format.
+    final email = config.user?.email;
+    if (email != null && !email.isEmail) {
+      throw ArgumentError.value(
+          email, 'config.user.email', 'Invalid email format provided.');
+    }
+
+    // Validate company URL if provided. This ensures that any URL passed for
+    // the company is a well-formed absolute URL.
+    final url = config.user?.company?.url;
+    if (url != null && !url.isUrl) {
+      throw ArgumentError.value(url, 'config.user.company.url',
+          'Invalid company URL format provided.');
+    }
+
+    // Call the platform-specific method to configure Crisp
+    return FlutterCrispChatPlatform.instance.configure(config: config);
+  }
+
   /// Resets the current Crisp chat session.
   ///
   /// This method clears any ongoing chat session data, effectively starting fresh.

@@ -72,15 +72,17 @@ public class FlutterCrispChatPlugin implements FlutterPlugin, MethodCallHandler,
             HashMap<String, Object> args = (HashMap<String, Object>) call.arguments;
             if (args != null) {
                 CrispConfig config = CrispConfig.fromJson(args);
-                if (config.tokenId != null) {
-                    Crisp.configure(context, config.websiteId, config.tokenId);
-                } else {
-                    Crisp.configure(context, config.websiteId);
-                }
-
-                Crisp.enableNotifications(context, config.enableNotifications);
-                setCrispData(context, config);
+                configureCrispWithConfig(config);
                 openActivity();
+                result.success(null);
+            } else {
+                result.notImplemented();
+            }
+        } else if (call.method.equals("configure")) {
+            HashMap<String, Object> args = (HashMap<String, Object>) call.arguments;
+            if (args != null) {
+                CrispConfig config = CrispConfig.fromJson(args);
+                configureCrispWithConfig(config);
                 result.success(null);
             } else {
                 result.notImplemented();
@@ -150,6 +152,19 @@ public class FlutterCrispChatPlugin implements FlutterPlugin, MethodCallHandler,
         else {
             result.notImplemented();
         }
+    }
+
+    /// [configureCrispWithConfig] configures Crisp SDK with the provided configuration.
+    /// This includes initializing Crisp, enabling notifications, and setting user data.
+    private void configureCrispWithConfig(CrispConfig config) {
+        if (config.tokenId != null) {
+            Crisp.configure(context, config.websiteId, config.tokenId);
+        } else {
+            Crisp.configure(context, config.websiteId);
+        }
+
+        Crisp.enableNotifications(context, config.enableNotifications);
+        setCrispData(context, config);
     }
 
     private void setCrispData(Context context, CrispConfig config) {

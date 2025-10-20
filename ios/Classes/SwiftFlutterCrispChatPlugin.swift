@@ -37,30 +37,8 @@ public class SwiftFlutterCrispChatPlugin: NSObject, FlutterPlugin, UIApplication
                 return
             }
 
-            // Initialize Crisp configuration from arguments
             let crispConfig = CrispConfig.fromJson(args)
-            CrispSDK.configure(websiteID: crispConfig.websiteID)
-
-            // Configure Crisp session if additional data is provided
-            if let tokenId = crispConfig.tokenId {
-                CrispSDK.setTokenID(tokenID: tokenId)
-            }
-            if let segment = crispConfig.sessionSegment {
-                CrispSDK.session.segment = segment
-            }
-
-            // Set user details such as email, nickname, phone, and avatar
-            CrispSDK.user.email = crispConfig.user?.email
-            CrispSDK.user.nickname = crispConfig.user?.nickName
-            CrispSDK.user.phone = crispConfig.user?.phone
-            if let avatarURLString = crispConfig.user?.avatar, let avatarURL = URL(string: avatarURLString) {
-                CrispSDK.user.avatar = avatarURL
-            } else {
-                CrispSDK.user.avatar = nil
-            }
-
-            // Configure company details if available
-            CrispSDK.user.company = crispConfig.user?.company?.toCrispCompany()
+            configureCrisp(with: crispConfig)
 
             // Present the chat view controller on the root view controller
             if let viewController = UIApplication.shared.connectedScenes
@@ -69,6 +47,18 @@ public class SwiftFlutterCrispChatPlugin: NSObject, FlutterPlugin, UIApplication
                 .first(where: { $0.isKeyWindow })?.rootViewController {
                 viewController.present(ChatViewController(), animated: true)
             }
+
+            result(nil)
+
+        case "configure":
+            // Configure Crisp without opening the chat interface
+            guard let args = call.arguments as? [String: Any] else {
+                result(FlutterError(code: "INVALID_ARGUMENTS", message: "No arguments passed.", details: nil))
+                return
+            }
+
+            let crispConfig = CrispConfig.fromJson(args)
+            configureCrisp(with: crispConfig)
 
             result(nil)
 
@@ -154,6 +144,33 @@ public class SwiftFlutterCrispChatPlugin: NSObject, FlutterPlugin, UIApplication
             // Handles unimplemented method calls
             result(FlutterMethodNotImplemented)
         }
+    }
+
+    /// Configures Crisp SDK with the provided configuration.
+    /// This includes initializing the SDK, setting session data, and user details.
+    private func configureCrisp(with config: CrispConfig) {
+        CrispSDK.configure(websiteID: config.websiteID)
+
+        // Configure Crisp session if additional data is provided
+        if let tokenId = config.tokenId {
+            CrispSDK.setTokenID(tokenID: tokenId)
+        }
+        if let segment = config.sessionSegment {
+            CrispSDK.session.segment = segment
+        }
+
+        // Set user details such as email, nickname, phone, and avatar
+        CrispSDK.user.email = config.user?.email
+        CrispSDK.user.nickname = config.user?.nickName
+        CrispSDK.user.phone = config.user?.phone
+        if let avatarURLString = config.user?.avatar, let avatarURL = URL(string: avatarURLString) {
+            CrispSDK.user.avatar = avatarURL
+        } else {
+            CrispSDK.user.avatar = nil
+        }
+
+        // Configure company details if available
+        CrispSDK.user.company = config.user?.company?.toCrispCompany()
     }
 
     /// Handles registration of device token for push notifications.
